@@ -9,6 +9,7 @@ import com.pedropathing.tuning.autotune.Tuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.ForesightTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.MecanumTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.PinpointTuner;
+import org.firstinspires.ftc.teamcode.pedro.procedures.PushLeftCheck;
 import org.firstinspires.ftc.teamcode.pedro.procedures.Tests;
 
 public class Tuning {
@@ -27,6 +28,11 @@ public class Tuning {
         return new ForesightTuner(
                 hardwareMap -> new PinpointLocalizer(hardwareMap, Constants.pinpointConfig),
                 hardwareMap -> new Mecanum(hardwareMap, Constants.drivetrainConfig));
+    }
+
+    @Tuner
+    public static Procedure pushLeftCheck() {
+        return new PushLeftCheck(hardwareMap -> new PinpointLocalizer(hardwareMap, Constants.pinpointConfig));
     }
 
     @Tuner
