@@ -47,8 +47,8 @@ public class Teleop extends OpMode {
         //OurColorSensor.color detectedColor = ourColorSensor.detectColor(telemetry);
         //ourColorSensor.magazineTelemetry(telemetry);
 
-        //update limelight
-
+        //update limelight & turret
+        limelight.update();
 
         // chassis
         if (!gamepad1.a) {
@@ -84,11 +84,13 @@ public class Teleop extends OpMode {
             intake.stopIntake();
         }
 
-        //Shooting logic
-        if (gamepad2.b && !shootingLogic.isShooting){
-            shootingLogic.shootBall();
+        //Shooting logic (the buttons are placeholders)
+        if (gamepad1.aWasPressed()){
+            shootingLogic.shootIndividual();
+        } else if (gamepad1.bWasPressed()){
+            shootingLogic.shootThree();
         }
-
+        shootingLogic.update();
 
 
         telemetry.update();
