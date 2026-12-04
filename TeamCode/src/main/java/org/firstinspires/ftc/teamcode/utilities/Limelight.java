@@ -25,7 +25,6 @@ public class Limelight {
     private LLResult result;
     private LLResultTypes.FiducialResult currentApriltag;
     private final Telemetry telemetry;
-    private Turret turret;
 
     //
     /*Math Plan for turrents:
@@ -36,18 +35,16 @@ public class Limelight {
     find the
      */
 
-    public Limelight(HardwareMap hmap, Telemetry telemetry, Turret turret) {
+    public Limelight(HardwareMap hmap, Telemetry telemetry) {
         limelight3A = hmap.get(Limelight3A.class, CONFIG.LIMELIGHT);
         limelight3A.setPollRateHz(100);
         limelight3A.start();
         this.telemetry = telemetry;
-        this.turret = turret;
     }
 
     public void update() {
         result = limelight3A.getLatestResult();
         currentApriltag = getFiducial();
-        turret.aim(result.getTx());
     }
     public LLResultTypes.FiducialResult getFiducial(){
         return result.getFiducialResults().get(0);
