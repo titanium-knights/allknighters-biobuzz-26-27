@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.utilities;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -10,8 +11,9 @@ import org.firstinspires.ftc.teamcode.utilities.unused.MagazineBelt;
 import org.firstinspires.ftc.teamcode.utilities.unused.OuttakeHood;
 
 public class ShootingLogic {
-    private final CRServo shootServo;
-    private final OurColorSensor colorSensor;
+    private final DcMotor shootMotor;
+    public Flywheel flywheel;
+    VoltageSensor voltageSensor;
     private final Telemetry tele;
     private final ElapsedTime timer = new ElapsedTime();
     int shotBallCount = 0;
@@ -22,10 +24,11 @@ public class ShootingLogic {
     int servoPower = -1; //placeholder, describes the power of the servo
     int shootTime = -1; //placeholder, describes the amount of time the servo should run to shoot a ball
     int rechargeTime = -1; // placeholder, describes the amount of time the flywheel needs to recharge
-    public ShootingLogic(HardwareMap hMap, Telemetry tele, OurColorSensor colorSensor){
-        shootServo = hMap.get(CRServo.class, "ShootServo");
+    public ShootingLogic(HardwareMap hMap, Telemetry tele){
+        shootMotor = hMap.get(DcMotor.class, "shootMotor");
+        voltageSensor = hMap.get(VoltageSensor.class, "voltageSensor");
+        flywheel = new Flywheel(shootMotor, tele, voltageSensor);
         this.tele = tele;
-        this.colorSensor = colorSensor;
     }
     public void shootIndividual(){
         shotBallCount = 0;
@@ -56,12 +59,12 @@ public class ShootingLogic {
     public void engageServo(){
         timer.reset();
         servoRunning = true;
-        shootServo.setPower(servoPower);
+        flywheel.setShooterOn(true);
     }
     public void updateServo(){
         if (timer.seconds()>=shootTime ){
             servoRunning = false;
-            shootServo.setPower(0);
+            flywheel.setShooterOn(false);
             shotBallCount++;
             startCoolDown();
         }
