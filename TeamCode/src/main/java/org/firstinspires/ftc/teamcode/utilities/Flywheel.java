@@ -24,9 +24,9 @@ public class Flywheel {
 
     // --- TUNED PIDF coefficients ---
     //TODO: NOT ACTUALLY TUNED!!!
-    public static double kP = 0.0004;
-    public static double kI = 0.0001;
-    public static double kD = 0.0001;
+    public static double kP = 0.000;
+    public static double kI = 0.000;
+    public static double kD = 0.000;
     public static double kF = 1.0;
     public static double integralLimit = 500;  // Reduced to prevent windup
     public static double derivativeAlpha = 0.7;

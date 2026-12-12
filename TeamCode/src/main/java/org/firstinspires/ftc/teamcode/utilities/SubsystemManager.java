@@ -22,7 +22,7 @@ public class SubsystemManager {
     public final Telemetry telemetry;
     public Limelight limeLight;
     public Intake intake;
-    public OurColorSensor colorSensors;
+    //public OurColorSensor colorSensors;
     public ShootingLogic shootingLogic;
 
     public SubsystemManager(HardwareMap hmap, Telemetry telemetry) {
@@ -31,7 +31,7 @@ public class SubsystemManager {
         this.telemetry = telemetry;
         limeLight = new Limelight(hmap, telemetry);
         intake = new Intake(hmap);
-        colorSensors = new OurColorSensor(hmap, telemetry);
+        //colorSensors = new OurColorSensor(hmap, telemetry);
         shootingLogic = new ShootingLogic(hmap, telemetry, intake);
     }
 }

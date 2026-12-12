@@ -24,7 +24,7 @@ public class Turret {
 
     public Turret(HardwareMap hmap, String flywheelName, String aimServoName) {
         flywheel = hmap.get(DcMotor.class, flywheelName);
-        aimServo = hmap.get(CRServo.class, aimServoName);
+        aimServo = hmap.get(CRServo.class, "turretServo");// turretServo
 
         flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         aimServo.setPower(0);

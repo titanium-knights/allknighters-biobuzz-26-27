@@ -41,7 +41,11 @@ public class Limelight {
         currentApriltag = getFiducial();
     }
     public LLResultTypes.FiducialResult getFiducial(){
-        return result.getFiducialResults().get(0);
+        try{return result.getFiducialResults().get(0);
+        }
+        catch (Exception e){return null;
+
+        }
     }
 
     public double alignRight(){

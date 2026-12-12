@@ -23,7 +23,7 @@ public class ShootingLogic {
     boolean servoRunning = false;
     boolean recharging = false;
     int servoPower = -1; //placeholder, describes the power of the servo
-    int shootTime = -1; //placeholder, describes the amount of time the servo should run to shoot a ball
+    int shootTime = 10; //placeholder, describes the amount of time the servo should run to shoot a ball
     public ShootingLogic(HardwareMap hMap, Telemetry tele, Intake intake){
         shootMotor = hMap.get(DcMotorEx.class, "shootMotor");
         flywheel = new Flywheel(shootMotor, tele);
@@ -59,13 +59,11 @@ public class ShootingLogic {
     public void engageServo(){
         timer.reset();
         servoRunning = true;
-        flywheel.setShooterOn(true);
         intake.startIntakeTurret();
     }
     public void updateServo(){
         if (timer.seconds()>=shootTime ){
             servoRunning = false;
-            flywheel.setShooterOn(false);
             shotBallCount++;
             startCoolDown();
             intake.stopIntakeTurret();

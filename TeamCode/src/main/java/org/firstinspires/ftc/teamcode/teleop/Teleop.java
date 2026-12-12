@@ -18,7 +18,6 @@ public class Teleop extends OpMode {
     private SubsystemManager subsystemManager;
     private Telemetry telemetry;
     private double modifier;
-    private OurColorSensor ourColorSensor;
     private Intake intake;
     private ShootingLogic shootingLogic;
     private Flywheel flywheel;
@@ -32,20 +31,18 @@ public class Teleop extends OpMode {
     @Override
     public void init() {
         //archived: DNE subsystemManager = new SubsystemManager(hardwareMap, telemetry);
+
+        subsystemManager = new SubsystemManager(hardwareMap, telemetry);
         modifier = 1.0;
-        //ourColorSensor = subsystemManager.colorSensors;
         intake = subsystemManager.intake;
         shootingLogic = subsystemManager.shootingLogic;
         limelight = subsystemManager.limeLight;
-        telemetry.addData("Drive", "Ready");
-        telemetry.update();
+        flywheel = shootingLogic.flywheel;
     }
 
     @Override
     public void loop() {
         modifier = (gamepad1.b) ? -0.8 : 1.0;
-        //OurColorSensor.color detectedColor = ourColorSensor.detectColor(telemetry);
-        //ourColorSensor.magazineTelemetry(telemetry);
 
         //update limelight & turret
         limelight.update();
@@ -72,7 +69,11 @@ public class Teleop extends OpMode {
             );
         }
 
-
+        if (!flywheel.isShooterOn() && gamepad1.right_bumper ){
+            flywheel.setShooterOn(true);
+        } else if (flywheel.isShooterOn() && gamepad1.left_bumper){
+            flywheel.setShooterOn(false);
+        }
 
         // magazine servos and intake
 
@@ -84,16 +85,20 @@ public class Teleop extends OpMode {
             intake.stopIntake();
         }
 
+        if (gamepad1.dpad_down){
+            intake.intakeToTurret.setPower(1);
+        } else {
+            intake.intakeToTurret.setPower(0);
+        }
+
         //Shooting logic (the buttons are placeholders)
         if (gamepad1.aWasPressed()){
             shootingLogic.shootIndividual();
         } else if (gamepad1.bWasPressed()){
             shootingLogic.shootThree();
         }
+        flywheel.update();
         shootingLogic.update();
-
-
-        telemetry.update();
     }
 
     @Override
