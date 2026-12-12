@@ -1,15 +1,15 @@
 package org.firstinspires.ftc.teamcode.utilities;
 
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 
-
+@Config
 public class Flywheel {
 
     private final DcMotorEx shooter;
@@ -19,34 +19,33 @@ public class Flywheel {
     private final ElapsedTime timer = new ElapsedTime();
 
     // --- Configurable constants ---
-    public static double MAX_RPM = 3000.0;
+    public static double MAX_RPM = 6000.0;
     public static double TICKS_PER_REV = 28.0;
 
     // --- TUNED PIDF coefficients ---
     //TODO: NOT ACTUALLY TUNED!!!
-    public static double kP = 0.0004;     // REDUCED - P alone was causing full power
-    public static double kI = 0.0001;      // Small integral to eliminate steady-state error
-    public static double kD = 0.0001;     // INCREASED - more damping to slow down near target
-    public static double kF = 1.0;         // FIXED - this is the main driver, ~1.0 is good baseline
+    public static double kP = 0.0004;
+    public static double kI = 0.0001;
+    public static double kD = 0.0001;
+    public static double kF = 1.0;
     public static double integralLimit = 500;  // Reduced to prevent windup
     public static double derivativeAlpha = 0.7;
     public static double rpmFilterAlpha = 0.5;   // Smoother RPM reading
     public static double powerSmoothingAlpha = 0.6;  // Much smoother power changes
     public static double ffReferenceVoltage = 13.0;
-    public static double ffReferenceMaxTicksPerSec = 4930;
+    public static double ffReferenceMaxTicksPerSec = 2800;
     public static double rpmTolerance = 75.0;
 
     // --- Internal state ---
+    private double lastRPM = 0.0;
     private double targetRpm = 2600;
-    private double lastError = 0.0;
     private double integralSum = 0.0;
     private double lastDerivativeEstimate = 0.0;
-    private int lastPos = 0;
+    private int lastPos;
     private double currentRpm = 0.0;
     private double lastAppliedPower = 0.0;
 
     private boolean shooterOn = false;
-    private boolean lastAtTarget = false;
 
     public Flywheel(DcMotor shooter, DcMotor shooter2, Telemetry telemetry, VoltageSensor voltageSensor) {
         if (!(shooter instanceof DcMotorEx)) {
@@ -54,7 +53,7 @@ public class Flywheel {
         }
         this.shooter = (DcMotorEx) shooter;
 
-        if (shooter2 != null && shooter2 instanceof DcMotorEx) {
+        if (shooter2 instanceof DcMotorEx) {
             this.shooter2 = (DcMotorEx) shooter2;
         } else {
             this.shooter2 = null;
@@ -101,7 +100,6 @@ public class Flywheel {
 
         if (rpm != targetRpm) {
             integralSum = 0.0;
-            lastError = 0.0;
             lastDerivativeEstimate = 0.0;
         }
         targetRpm = rpm;
@@ -159,7 +157,8 @@ public class Flywheel {
         }
 
         // Derivative with low-pass filter
-        double rawDeriv = (error - lastError) / dt;
+        double rawDeriv = -(currentRpm - lastRPM) / dt; //(error - lastError) / dt;
+        lastRPM = currentRpm;
         double deriv = derivativeAlpha * lastDerivativeEstimate + (1.0 - derivativeAlpha) * rawDeriv;
         lastDerivativeEstimate = deriv;
 
@@ -198,10 +197,8 @@ public class Flywheel {
         }
 
         lastAppliedPower = smoothedOut;
-        lastError = error;
 
         boolean atTargetNow = Math.abs(error) <= rpmTolerance;
-        lastAtTarget = atTargetNow;
     }
 
     private double getBatteryVoltage() {
@@ -224,7 +221,7 @@ public class Flywheel {
             int delta = pos - lastPos;
             lastPos = pos;
             double dt = (dtSeconds <= 0) ? 1e-3 : dtSeconds;
-            ticksPerSecond = delta / dt;
+            ticksPerSecond = -1 * (delta / dt);
         }
         return (ticksPerSecond * 60.0) / TICKS_PER_REV;
     }
@@ -232,7 +229,6 @@ public class Flywheel {
     public void setShooterOn(boolean on) {
         if (on && !shooterOn) {
             integralSum = 0.0;
-            lastError = 0.0;
             lastDerivativeEstimate = 0.0;
             lastAppliedPower = 0.0;
         }
