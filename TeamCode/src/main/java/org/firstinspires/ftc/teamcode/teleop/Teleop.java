@@ -86,7 +86,7 @@ public class Teleop extends OpMode {
         }
 
         if (gamepad1.dpad_down){
-            intake.intakeToTurret.setPower(1);
+            intake.intakeToTurret.setPower(-1);
         } else {
             intake.intakeToTurret.setPower(0);
         }

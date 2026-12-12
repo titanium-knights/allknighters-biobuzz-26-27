@@ -4,6 +4,7 @@ package org.firstinspires.ftc.teamcode.utilities;
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -93,6 +94,7 @@ public class Flywheel {
 
     public Flywheel(DcMotor shooter, Telemetry telemetry) {
         this(shooter, null, telemetry, null);
+        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 
     public void setTargetRPM(double rpm) {
