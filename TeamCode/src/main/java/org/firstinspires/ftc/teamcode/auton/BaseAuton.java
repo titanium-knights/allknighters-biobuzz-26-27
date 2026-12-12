@@ -78,9 +78,10 @@ public abstract class BaseAuton extends LinearOpMode {
             pollenTurret.aim(limelight.getLimeLightInfoSpecific("tx"));
             flywheel.update();
             if (flywheel.isAtSpeed() || timer.seconds() > MAX_SPIN_UP_SECONDS) {
+                intake.run(); // the feed servo alone is too weak to lift the balls
                 intake.startIntakeTurret();
             } else {
-                intake.stopIntakeTurret();
+                stopFeeding();
             }
             telemetry.addData("Flywheel RPM", "%.0f / %.0f",
                     flywheel.getCurrentRPM(), flywheel.getTargetRPM());
@@ -90,9 +91,14 @@ public abstract class BaseAuton extends LinearOpMode {
         stopShooter();
     }
 
+    private void stopFeeding() {
+        intake.stopIntake();
+        intake.stopIntakeTurret();
+    }
+
     private void stopShooter() {
         flywheel.setShooterOn(false);
-        intake.stopIntakeTurret();
+        stopFeeding();
         pollenTurret.stop(); // also cuts power to the flywheel motor, which it shares with flywheel
     }
 }

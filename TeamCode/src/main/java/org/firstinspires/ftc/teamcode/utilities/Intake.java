@@ -10,7 +10,7 @@ public class Intake {
     public CRServo backIntakeServo;
     public CRServo intakeToTurret;
 
-    double power = - 0.9; // Placeholder
+    double power = -1.0; // full power, negative pulls balls in
     public Intake(HardwareMap hmap){
         frontIntakeMotor = hmap.get(DcMotor.class, "FrontIntakeMotor");
         backIntakeServo = hmap.get(CRServo.class, "BackIntakeServo");
