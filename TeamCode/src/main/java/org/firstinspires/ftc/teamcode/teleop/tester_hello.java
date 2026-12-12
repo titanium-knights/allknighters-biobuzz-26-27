@@ -15,6 +15,7 @@ public class tester_hello extends OpMode{
     private Flywheel flywheel;
     private ShootingLogic shootingLogic;
     private int rpm;
+    private boolean  initialRPMActive = true;
 
     double modifier = 1.0;
 
@@ -22,7 +23,7 @@ public class tester_hello extends OpMode{
     public void init() {
         shootingLogic = new ShootingLogic(hardwareMap, telemetry);
         flywheel = shootingLogic.flywheel;
-        rpm = 2000;
+        rpm = 2600; //1700
         telemetry.addData("Drive", "Ready");
         telemetry.update();
         flywheel.setShooterOn(true);
@@ -35,12 +36,13 @@ public class tester_hello extends OpMode{
         if (gamepad1.left_trigger_pressed){
             rpm -= 25;
         } else if (gamepad1.right_trigger_pressed){
-            rpm -= 25;
+            rpm += 25;
         }
-        flywheel.adjustTargetRPM(rpm);
+        flywheel.setTargetRPM(rpm);
         flywheel.update();
         telemetry.addData("currentspeed", flywheel.getCurrentRPM());
         telemetry.addData("targetspeed", flywheel.getTargetRPM());
+        telemetry.update();
 
     }
 

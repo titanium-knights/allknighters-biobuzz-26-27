@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.utilities;
 
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -11,7 +12,7 @@ import org.firstinspires.ftc.teamcode.utilities.unused.MagazineBelt;
 import org.firstinspires.ftc.teamcode.utilities.unused.OuttakeHood;
 
 public class ShootingLogic {
-    private final DcMotor shootMotor;
+    private final DcMotorEx shootMotor;
     public Flywheel flywheel;
     VoltageSensor voltageSensor;
     private final Telemetry tele;
@@ -25,9 +26,8 @@ public class ShootingLogic {
     int shootTime = -1; //placeholder, describes the amount of time the servo should run to shoot a ball
     int rechargeTime = -1; // placeholder, describes the amount of time the flywheel needs to recharge
     public ShootingLogic(HardwareMap hMap, Telemetry tele){
-        shootMotor = hMap.get(DcMotor.class, "shootMotor");
-        voltageSensor = hMap.get(VoltageSensor.class, "voltageSensor");
-        flywheel = new Flywheel(shootMotor, tele, voltageSensor);
+        shootMotor = hMap.get(DcMotorEx.class, "shootMotor");
+        flywheel = new Flywheel(shootMotor, tele);
         this.tele = tele;
     }
     public void shootIndividual(){
@@ -70,11 +70,10 @@ public class ShootingLogic {
         }
     }
     public void startCoolDown(){
-        timer.reset();
         recharging = true;
     }
     public void updateCoolDown(){
-        if (timer.seconds()<=rechargeTime){
+        if (Math.abs(flywheel.getCurrentRPM() - 1700) <75){
             recharging = false;
         }
     }

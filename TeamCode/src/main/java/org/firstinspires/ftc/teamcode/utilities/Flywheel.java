@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.utilities;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -18,19 +19,19 @@ public class Flywheel {
     private final ElapsedTime timer = new ElapsedTime();
 
     // --- Configurable constants ---
-    public static double MAX_RPM = 6000.0;
+    public static double MAX_RPM = 3000.0;
     public static double TICKS_PER_REV = 28.0;
 
     // --- TUNED PIDF coefficients ---
     //TODO: NOT ACTUALLY TUNED!!!
-    public static double kP = 0.00015;     // REDUCED - P alone was causing full power
+    public static double kP = 0.0004;     // REDUCED - P alone was causing full power
     public static double kI = 0.0001;      // Small integral to eliminate steady-state error
-    public static double kD = 0.00008;     // INCREASED - more damping to slow down near target
+    public static double kD = 0.0001;     // INCREASED - more damping to slow down near target
     public static double kF = 1.0;         // FIXED - this is the main driver, ~1.0 is good baseline
-    public static double integralLimit = 15;  // Reduced to prevent windup
+    public static double integralLimit = 500;  // Reduced to prevent windup
     public static double derivativeAlpha = 0.7;
     public static double rpmFilterAlpha = 0.5;   // Smoother RPM reading
-    public static double powerSmoothingAlpha = 0.15;  // Much smoother power changes
+    public static double powerSmoothingAlpha = 0.6;  // Much smoother power changes
     public static double ffReferenceVoltage = 13.0;
     public static double ffReferenceMaxTicksPerSec = 4930;
     public static double rpmTolerance = 75.0;
@@ -120,7 +121,7 @@ public class Flywheel {
         if (dt <= 0) dt = 1e-3;
 
         double currentRpmNow = getCurrentRpm(dt);
-        currentRpm = rpmFilterAlpha * currentRpmNow + (1.0 - rpmFilterAlpha) * currentRpm;
+        currentRpm = (rpmFilterAlpha * currentRpmNow + (1.0 - rpmFilterAlpha) * currentRpm);
 
         timer.reset();
 
@@ -216,7 +217,7 @@ public class Flywheel {
     private double getCurrentRpm(double dtSeconds) {
         double ticksPerSecond;
         try {
-            ticksPerSecond = shooter.getVelocity();
+            ticksPerSecond = -shooter.getVelocity();
             lastPos = shooter.getCurrentPosition();
         } catch (Exception e) {
             int pos = shooter.getCurrentPosition();
@@ -236,9 +237,6 @@ public class Flywheel {
             lastAppliedPower = 0.0;
         }
         shooterOn = on;
-    }
-    public void setMaxRpm(){
-        shooter.setPower(2000);
     }
 
     public boolean isShooterOn() {
