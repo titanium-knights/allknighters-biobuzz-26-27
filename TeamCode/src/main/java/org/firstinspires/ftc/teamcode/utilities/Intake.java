@@ -1,45 +1,46 @@
 package org.firstinspires.ftc.teamcode.utilities;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Intake {
-    public Servo armServoL;
-    public Servo armServoR;
-    public CRServo intakeServo;
+    public DcMotor frontIntakeMotor;
+    public CRServo backIntakeServo;
+    public CRServo intakeToTurret;
 
-    double openPos = -1; // Placeholder for the servo position for the arm
-    double closePos = -1; // Placeholder for the servo position for the intake
-    double power = 0.9; // Placeholder
+    double power = - 0.9; // Placeholder
     public Intake(HardwareMap hmap){
-        armServoL = hmap.get(Servo.class, "ArmServoLeft");
-        armServoR = hmap.get(Servo.class, "ArmServoRight");
-        intakeServo = hmap.get(CRServo.class, "Intake Servo");
+        frontIntakeMotor = hmap.get(DcMotor.class, "FrontIntakeMotor");
+        backIntakeServo = hmap.get(CRServo.class, "BackIntakeServo");
+        intakeToTurret = hmap.get(CRServo.class, "TurretIntake");
     }
 
     public void stopIntake(){ // sets power to 0 - everything stops
-        intakeServo.setPower(0);
+        frontIntakeMotor.setPower(0);
+        backIntakeServo.setPower(0);
     }
+
+    public void startIntakeTurret(){
+        intakeToTurret.setPower(power);
+    }
+
+    public void stopIntakeTurret(){
+        intakeToTurret.setPower(0);
+    }
+
+    public void startOuttakeTurret(){
+        intakeToTurret.setPower(-power);
+    }
+
     public void run() {
-        intakeServo.setPower(-power);
+        frontIntakeMotor.setPower(power);
+        backIntakeServo.setPower(power);
     }
 
     public void outtake() {
-        intakeServo.setPower(power);
-    }
-
-    public void openIntake(){
-        if (openPos >= 0 && openPos <= 1) {
-            armServoL.setPosition(openPos);
-            armServoR.setPosition(openPos);
-        }
-    }
-
-    public void closeIntake(){
-        if (closePos >= 0 && closePos <= 1) {
-            armServoL.setPosition(closePos);
-            armServoR.setPosition(closePos);
-        }
+        frontIntakeMotor.setPower(-power);
+        backIntakeServo.setPower(-power);
     }
 }

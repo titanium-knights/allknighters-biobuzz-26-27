@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.utilities.Flywheel;
+import org.firstinspires.ftc.teamcode.utilities.Intake;
 import org.firstinspires.ftc.teamcode.utilities.ShootingLogic;
 import org.firstinspires.ftc.teamcode.utilities.SubsystemManager;
 
@@ -14,6 +15,7 @@ import org.firstinspires.ftc.teamcode.utilities.SubsystemManager;
 public class tester_hello extends OpMode{
     private Flywheel flywheel;
     private ShootingLogic shootingLogic;
+    private Intake intake;
     private int rpm;
     private boolean  initialRPMActive = true;
 
@@ -21,7 +23,8 @@ public class tester_hello extends OpMode{
 
     @Override
     public void init() {
-        shootingLogic = new ShootingLogic(hardwareMap, telemetry);
+        intake = new Intake(hardwareMap);
+        shootingLogic = new ShootingLogic(hardwareMap, telemetry, intake);
         flywheel = shootingLogic.flywheel;
         rpm = 2600; //1700
         telemetry.addData("Drive", "Ready");

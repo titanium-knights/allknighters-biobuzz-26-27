@@ -13,8 +13,8 @@ import org.firstinspires.ftc.teamcode.utilities.unused.OuttakeHood;
 
 public class ShootingLogic {
     private final DcMotorEx shootMotor;
+    private final Intake intake;
     public Flywheel flywheel;
-    VoltageSensor voltageSensor;
     private final Telemetry tele;
     private final ElapsedTime timer = new ElapsedTime();
     int shotBallCount = 0;
@@ -24,11 +24,11 @@ public class ShootingLogic {
     boolean recharging = false;
     int servoPower = -1; //placeholder, describes the power of the servo
     int shootTime = -1; //placeholder, describes the amount of time the servo should run to shoot a ball
-    int rechargeTime = -1; // placeholder, describes the amount of time the flywheel needs to recharge
-    public ShootingLogic(HardwareMap hMap, Telemetry tele){
+    public ShootingLogic(HardwareMap hMap, Telemetry tele, Intake intake){
         shootMotor = hMap.get(DcMotorEx.class, "shootMotor");
         flywheel = new Flywheel(shootMotor, tele);
         this.tele = tele;
+        this.intake = intake;
     }
     public void shootIndividual(){
         shotBallCount = 0;
@@ -60,6 +60,7 @@ public class ShootingLogic {
         timer.reset();
         servoRunning = true;
         flywheel.setShooterOn(true);
+        intake.startIntakeTurret();
     }
     public void updateServo(){
         if (timer.seconds()>=shootTime ){
@@ -67,13 +68,14 @@ public class ShootingLogic {
             flywheel.setShooterOn(false);
             shotBallCount++;
             startCoolDown();
+            intake.stopIntakeTurret();
         }
     }
     public void startCoolDown(){
         recharging = true;
     }
     public void updateCoolDown(){
-        if (Math.abs(flywheel.getCurrentRPM() - 1700) <75){
+        if (Math.abs(flywheel.getCurrentRPM() - 1700) < 75){
             recharging = false;
         }
     }

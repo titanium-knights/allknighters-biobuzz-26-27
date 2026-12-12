@@ -32,6 +32,6 @@ public class SubsystemManager {
         limeLight = new Limelight(hmap, telemetry);
         intake = new Intake(hmap);
         colorSensors = new OurColorSensor(hmap, telemetry);
-        shootingLogic = new ShootingLogic(hmap, telemetry);
+        shootingLogic = new ShootingLogic(hmap, telemetry, intake);
     }
 }
