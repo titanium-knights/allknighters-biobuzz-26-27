@@ -35,10 +35,9 @@ public class Turret {
     /** Nudges the servo toward the target. tx is degrees from the Limelight; NaN (no target) is ignored. */
     public void aim(double tx) {
         if (Double.isNaN(tx)) return;
-        if (Math.abs(tx)<=1){
+        if (Math.abs(tx)<=1) {
             return;
-        }
-        if (tx<0){
+        } else if (tx<0){
             aimServo.setPower(-turretTurnSpeed);
         } else if (tx>0){
             aimServo.setPower(turretTurnSpeed);

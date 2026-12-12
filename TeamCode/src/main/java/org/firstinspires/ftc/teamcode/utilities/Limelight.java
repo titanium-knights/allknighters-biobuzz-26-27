@@ -10,16 +10,10 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
 public class Limelight {
-    private static final double CAMERA_HEIGHT_INCHES = 6.7;
-    private static final double CAMERA_PITCH_DEGREES = 0.0;
-    private static final double rightTurretx = -1; //placeholder
-    private static final double rightTurrety = -1; //placeholder
-
-    private static final double leftTurretx = -1;
-    private static final double leftTurrety = -1;
-
-
-
+    private static final double CAMERA_HEIGHT_INCHES = 1.894;
+    private static final double CAMERA_PITCH_DEGREES = 30.0;
+    private static final double turretx = -1; //placeholder
+    private static final double turrety = -1; //placeholder
     public double horizontalDistance;
     private final Limelight3A limelight3A;
     private LLResult result;
@@ -54,16 +48,8 @@ public class Limelight {
         double x = currentApriltag.getTargetPoseRobotSpace().getPosition().x;
         double y = currentApriltag.getTargetPoseRobotSpace().getPosition().y;
         double horizontalDistance =  Math.sqrt(Math.pow(x,2) + Math.pow(y, 2));
-        double distanceTurretToTag = Math.sqrt(Math.pow(x-rightTurretx, 2) + Math.pow(y-rightTurrety, 2));
+        double distanceTurretToTag = Math.sqrt(Math.pow(x-turretx, 2) + Math.pow(y-turrety, 2));
         return Math.asin((Math.sin(result.getTx()) * horizontalDistance)/distanceTurretToTag);
-    }
-
-    public double alignLeft(){
-        double x = currentApriltag.getTargetPoseRobotSpace().getPosition().x;
-        double y = currentApriltag.getTargetPoseRobotSpace().getPosition().y;
-        double horizontalDistance = Math.sqrt(Math.pow(x,2) + Math.pow(y,2));
-        double distanceTurretToTag = Math.sqrt(Math.pow(x-leftTurretx, 2) + Math.pow(y-leftTurrety, 2));
-        return Math.asin(Math.sin(result.getTx()) * horizontalDistance)/distanceTurretToTag;
     }
 
     public boolean hasTarget() {
