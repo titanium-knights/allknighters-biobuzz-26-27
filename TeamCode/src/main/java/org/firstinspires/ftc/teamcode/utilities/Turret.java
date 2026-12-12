@@ -11,7 +11,9 @@ public class Turret {
     private static final double AIM_GAIN = 0.005; // servo units per degree of tx; tune on robot
     private static final double SHOOT_POWER = 1.0; // placeholder, tune on robot
     private static final double offset = -1; //placeholder
-    private static final double turretTurnSpeed = -1; //placeholder (should be pos)
+    // Placeholder, tune on robot. Must stay positive or the maxAngle limit stops working;
+    // if the turret turns away from the target, reverse aimServo instead.
+    private static final double turretTurnSpeed = 0.2;
     private final DcMotor flywheel;
     private final CRServo aimServo;
     private double aimPos = CENTER_POS;

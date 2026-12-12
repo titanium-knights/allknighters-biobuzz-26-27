@@ -21,7 +21,7 @@ public class CONFIG {
   public static final DcMotorSimple.Direction BR_DIRECTION = DcMotorSimple.Direction.FORWARD;
 
   // Placeholder hardware names for the two-turret robot; rename to match the robot config.
-  public static final String POLLEN_FLYWHEEL = "PollenFlywheel";
+  public static final String POLLEN_FLYWHEEL = "shootMotor";
   public static final String POLLEN_AIM_SERVO = "PollenAimServo";
   public static final String NECTAR_FLYWHEEL = "NectarFlywheel";
   public static final String NECTAR_AIM_SERVO = "NectarAimServo";
