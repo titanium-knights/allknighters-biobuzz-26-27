@@ -168,19 +168,25 @@ public class Teleop extends OpMode {
     }
 
     private void runFeed() {
-        if (gamepad2.right_trigger_pressed) {
+        if (gamepad2.left_trigger_pressed) {
+            intake.setBack(-1);
+            intake.startIntakeTurretReverse();
+        } else if (gamepad2.right_trigger_pressed) {
             intake.setBack(1);
-        } else if (gamepad2.left_trigger_pressed) {
+            intake.startIntakeTurret();
+        } else if (gamepad2.dpad_up) {
+            intake.startIntakeTurret();
+        }else if(gamepad2.dpad_down) {
+            intake.startIntakeTurretReverse();
+        } else if(gamepad2.b){
+            intake.setBack(1);
+        } else if (gamepad2.x){
             intake.setBack(-1);
         } else {
+            intake.stopIntakeTurret();
             intake.setBack(0);
         }
 
-        if (gamepad2.dpad_down) {
-            intake.startIntakeTurret();
-        } else {
-            intake.stopIntakeTurret();
-        }
 
         //Shooting logic (the buttons are placeholders)
         if (gamepad2.leftStickButtonWasPressed()) {

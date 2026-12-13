@@ -14,7 +14,7 @@ public class Turret {
     private static final double offset = -1; //placeholder
     // Placeholder, tune on robot. Must stay positive or the maxAngle limit stops working;
     // if the turret turns away from the target, change aimServo's direction instead.
-    private static final double turretTurnSpeed = 0.4; // if you change this, scale angleSpeed and SLOW_DOWN_DEGREES with it
+    private static final double turretTurnSpeed = 0.2; // if you change this, scale angleSpeed and SLOW_DOWN_DEGREES with it
     // Slows down near the target so it doesn't swing past it before the camera catches up. Tune on robot:
     // still wobbles = raise SLOW_DOWN_DEGREES; stops before reaching the target = raise MIN_TURN_SPEED.
     private static final double SLOW_DOWN_DEGREES = 30;

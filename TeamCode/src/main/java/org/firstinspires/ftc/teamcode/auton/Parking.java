@@ -22,8 +22,8 @@ import static com.pedropathing.api.Paths.line;
 public class Parking {
     // LOADING ZONEs are 11 in deep by 23 in wide against the wall: red = tile A5 (x 0-11, y 96-120),
     // blue = tile F2 (x 133-144, y 24-48). Targets sit 12 in from the wall so the robot overlaps the zone.
-    private static final double[] RED_PARK = {12, 108};
-    private static final double[] BLUE_PARK = {132, 36};
+    private static final double[] RED_PARK = {12, 99};
+    private static final double[] BLUE_PARK = {132, 45};
     private static final double PARK_HEADING_DEG = 90;
 
     // Floor obstacles as {xMin, yMin, xMax, yMax}, from manual section 9 (+/- 1 in).

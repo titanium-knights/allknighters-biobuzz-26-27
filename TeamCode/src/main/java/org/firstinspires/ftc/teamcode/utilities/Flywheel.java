@@ -39,7 +39,7 @@ public class Flywheel {
 
     // --- Internal state ---
     private double lastRPM = 0.0;
-    private double targetRpm = 4500;
+    private double targetRpm = 3600; //1550
     private double integralSum = 0.0;
     private double lastDerivativeEstimate = 0.0;
     private int lastPos;
