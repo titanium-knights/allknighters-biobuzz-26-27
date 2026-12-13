@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import com.pedropathing.localization.Localizer;
 import com.pedropathing.math.Pose;
-import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 public class PinpointCheck extends LinearOpMode {
     @Override
     public void runOpMode() {
-        PinpointLocalizer localizer = new PinpointLocalizer(hardwareMap, Constants.pinpointConfig);
+        Localizer localizer = Constants.createLocalizer(hardwareMap);
         telemetry.addLine("Push forward 24in: x should go to ~+24. Push left 24in: y should change ~24. A = reset to 0.");
         telemetry.update();
         waitForStart();
