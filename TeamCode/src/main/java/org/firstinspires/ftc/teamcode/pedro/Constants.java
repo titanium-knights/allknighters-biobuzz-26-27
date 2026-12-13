@@ -55,7 +55,7 @@ public class Constants {
 
         // Tuner said 171.9, then 33.9: its 1.2 s spin fit is too fragile; 171.9 made the robot jitter in place.
         // Hand-tuned: raise if it drifts off heading, lower if it wobbles.
-        c.headingFeedback.set(Controller.proportional(5.0));
+        c.headingFeedback.set(Controller.proportional(2.0));
         c.headingBrakeCoefficients.set(Vector2D.cartesian(0.06680845919334852, 0.007309454656536531));
 
         c.linearBrakeCoefficients.set(Matrix.diag(0.0587759764071426, 0.008843881473152864));

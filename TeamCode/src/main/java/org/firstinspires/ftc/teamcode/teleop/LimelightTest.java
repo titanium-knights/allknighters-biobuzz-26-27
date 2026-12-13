@@ -39,11 +39,15 @@ public class LimelightTest extends OpMode {
             return;
         }
 
-        telemetry.addData("Camera", "Connected");
+        // isValid() is also false when no data arrives at all, so show which one it is
+        telemetry.addData("Camera", limelight.isConnected() ? "Connected, sending data" : "NO DATA from the camera");
         LLResult result = limelight.getLatestResult();
         if (status == null || statusTimer.seconds() >= 1.0) {
             status = limelight.getStatus();
             statusTimer.reset();
+        }
+        if (status != null) {
+            telemetry.addData("Pipeline", "%d (%s)", status.getPipelineIndex(), status.getPipelineType());
         }
         if (result == null) {
             telemetry.addData("Target", "Waiting for a result");
@@ -60,9 +64,24 @@ public class LimelightTest extends OpMode {
         telemetry.addData("Target area", "%.2f%%", result.getTa());
 
         List<FiducialResult> tags = result.getFiducialResults();
-        if (!tags.isEmpty()) {
-            telemetry.addData("AprilTags", "%d detected, first ID %d", tags.size(), tags.get(0).getFiducialId());
+        telemetry.addData("AprilTags", tags.size());
+        for (FiducialResult tag : tags) {
+            int id = tag.getFiducialId();
+            telemetry.addData("Tag " + id, "%s, %.1f deg", allianceOf(id), tag.getTargetXDegrees());
         }
+    }
+
+    private static String allianceOf(int id) {
+        if (isInGroups(id, CONFIG.RED_TAG_GROUPS)) return "RED";
+        if (isInGroups(id, CONFIG.BLUE_TAG_GROUPS)) return "BLUE";
+        return "not a HIVE tag";
+    }
+
+    private static boolean isInGroups(int id, int[] groupFirstIds) {
+        for (int firstId : groupFirstIds) {
+            if (id >= firstId && id < firstId + CONFIG.TAGS_PER_GROUP) return true;
+        }
+        return false;
     }
 
     @Override
