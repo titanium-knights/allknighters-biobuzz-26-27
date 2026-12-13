@@ -16,6 +16,14 @@ import org.firstinspires.ftc.teamcode.utilities.Turret;
 
 //Wifi Password: FTCTitaniumA15887!
 
+/**
+ * Gamepad 1 (driver): sticks drive, hold A for dpad driving, hold B to reverse driving,
+ *   right trigger = front intake on/off, hold left trigger = front intake backward.
+ * Gamepad 2 (shooter): left/right bumper = flywheel set point -/+ 50 RPM, A = flywheel on/off,
+ *   dpad left/right = turn turret by hand, X/Y = auto-aim at blue/red, dpad up = turret is centered now,
+ *   hold right/left trigger = middle (back) intake servo in/out, hold dpad down = feed balls into the turret,
+ *   left/right stick click = shoot one/three (placeholder).
+ */
 @TeleOp(name = "TeleOp")
 public class Teleop extends OpMode {
     private SubsystemManager subsystemManager;
@@ -31,7 +39,9 @@ public class Teleop extends OpMode {
     private boolean lastRightBumper;
     private boolean lastFlapButton;
     private boolean pollenFlapSelected;
-    private static final double FULL_TURN_DEGREES = 90; // any angle past turn()'s deadband turns at full turret speed
+    private static final double RPM_STEP = 50;
+    private boolean isAutoAiming = true; // dpad left/right turns this off, X or Y turns it back on
+    private boolean isIntakeOn = false;
 
 
     @Override
@@ -50,29 +60,37 @@ public class Teleop extends OpMode {
 
     @Override
     public void init_loop() {
+        limelight.update();
         pickAlliance();
+        showStatus();
     }
 
-    /** Overrides the color from auton: X = blue, Y = red. Works during Init and while driving, and is remembered until the other is pressed. */
-    private void pickAlliance() {
-        if (gamepad1.x) {
-            targetTags = CONFIG.BLUE_TAG_GROUPS;
-        } else if (gamepad1.y) {
-            targetTags = CONFIG.RED_TAG_GROUPS;
-        }
-        // super: this class has its own telemetry field, which is never set
-        super.telemetry.addData("Turret aims at", targetTags == null ? "NOTHING: press X for blue, Y for red"
-                : targetTags == CONFIG.BLUE_TAG_GROUPS ? "BLUE" : "RED");
+    @Override
+    public void start() {
+        // forget buttons pressed during Init, so the intake or flywheel doesn't start by itself
+        gamepad1.resetEdgeDetection();
+        gamepad2.resetEdgeDetection();
     }
 
     @Override
     public void loop() {
-        modifier = (gamepad1.b) ? -0.8 : 1.0;
-
-        //update limelight & turret
         limelight.update();
 
-        // chassis
+        // gamepad 1
+        drive();
+        runFrontIntake();
+
+        // gamepad 2
+        runFlywheel();
+        runTurret();
+        runFeed();
+
+        showStatus();
+    }
+
+    private void drive() {
+        modifier = (gamepad1.b) ? -0.8 : 1.0;
+
         if (!gamepad1.a) {
             subsystemManager.drive.move(
                     gamepad1.left_stick_x * modifier,
@@ -93,50 +111,102 @@ public class Teleop extends OpMode {
                     xDpadDir, yDpadDir, gamepad1.right_stick_x * 0.8
             );
         }
+    }
 
-        if (!flywheel.isShooterOn() && gamepad1.right_bumper ){
-            flywheel.setShooterOn(true);
-        } else if (flywheel.isShooterOn() && gamepad1.left_bumper){
-            flywheel.setShooterOn(false);
+    /** One press of the right trigger turns the intake on, the next turns it off. The left trigger reverses it while held. */
+    private void runFrontIntake() {
+        if (gamepad1.rightTriggerWasPressed()) {
+            isIntakeOn = !isIntakeOn;
         }
+        if (gamepad1.left_trigger_pressed) {
+            intake.setFront(-1);
+        } else {
+            intake.setFront(isIntakeOn ? 1 : 0);
+        }
+    }
 
-        // The turret always aims by itself, and stays still if it can't see the tags.
-        // dpad left/right turns it by hand, up to its maxAngle from where it was at Init (while A is held, the dpad drives).
+    private void runFlywheel() {
+        if (gamepad2.leftBumperWasPressed()) {
+            flywheel.adjustTargetRPM(-RPM_STEP);
+        }
+        if (gamepad2.rightBumperWasPressed()) {
+            flywheel.adjustTargetRPM(RPM_STEP);
+        }
+        if (gamepad2.aWasPressed()) {
+            flywheel.setShooterOn(!flywheel.isShooterOn());
+        }
+        flywheel.update();
+    }
+
+    /** The turret aims by itself until dpad left/right is used, then stays where it's put until X or Y is pressed. */
+    private void runTurret() {
         pickAlliance();
-        if (!gamepad1.a && gamepad1.dpad_left) {
-            turret.turn(-FULL_TURN_DEGREES);
-        } else if (!gamepad1.a && gamepad1.dpad_right) {
-            turret.turn(FULL_TURN_DEGREES);
-        } else if (targetTags != null) {
+        if (gamepad2.dpad_left) {
+            isAutoAiming = false;
+            turret.turnByHand(-1);
+        } else if (gamepad2.dpad_right) {
+            isAutoAiming = false;
+            turret.turnByHand(1);
+        } else if (isAutoAiming && targetTags != null) {
             turret.aim(limelight.getGroupTx(targetTags));
         } else {
-            turret.turn(0); // stop
+            turret.turnByHand(0);
+        }
+        if (gamepad2.dpad_up) {
+            turret.resetAngleAtCenter(); // the angle is a guess that drifts: press while the turret points straight ahead
+        }
+    }
+
+    /** X = aim at blue, Y = aim at red. Overrides the color from auton and turns auto-aim back on. Works during Init too. */
+    private void pickAlliance() {
+        if (gamepad2.x) {
+            targetTags = CONFIG.BLUE_TAG_GROUPS;
+        } else if (gamepad2.y) {
+            targetTags = CONFIG.RED_TAG_GROUPS;
+        }
+        if (gamepad2.x || gamepad2.y) isAutoAiming = true;
+    }
+
+    private void runFeed() {
+        if (gamepad2.right_trigger_pressed) {
+            intake.setBack(1);
+        } else if (gamepad2.left_trigger_pressed) {
+            intake.setBack(-1);
+        } else {
+            intake.setBack(0);
         }
 
-        // magazine servos and intake
-
-        if (gamepad1.right_trigger > 0.5) {
-            intake.run();
-        } else if (gamepad1.left_trigger > 0.5) {
-            intake.outtake();
+        if (gamepad2.dpad_down) {
+            intake.startIntakeTurret();
         } else {
-            intake.stopIntake();
-        }
-
-        if (gamepad1.dpad_down){
-            intake.intakeToTurret.setPower(-1);
-        } else {
-            intake.intakeToTurret.setPower(0);
+            intake.stopIntakeTurret();
         }
 
         //Shooting logic (the buttons are placeholders)
-        if (gamepad1.aWasPressed()){
+        if (gamepad2.leftStickButtonWasPressed()) {
             shootingLogic.shootIndividual();
-        } else if (gamepad1.bWasPressed()){
+        } else if (gamepad2.rightStickButtonWasPressed()) {
             shootingLogic.shootThree();
         }
-        flywheel.update();
         shootingLogic.update();
+    }
+
+    private void showStatus() {
+        Telemetry screen = super.telemetry; // this class has its own telemetry field, which is never set
+        screen.addData("RPM set point", "%.0f", flywheel.getTargetRPM());
+        screen.addData("RPM actual (encoder)", "%.0f", flywheel.getCurrentRPM());
+        screen.addData("Flywheel", flywheel.isShooterOn() ? "ON" : "off");
+        screen.addData("Intake", isIntakeOn ? "ON" : "off");
+
+        String aim = targetTags == null ? "NOTHING: gamepad 2 X for blue, Y for red"
+                : targetTags == CONFIG.BLUE_TAG_GROUPS ? "BLUE" : "RED";
+        screen.addData("Turret aims at", isAutoAiming ? aim : "manual (dpad). X for blue, Y for red");
+        if (targetTags != null) {
+            double tagDegrees = limelight.getGroupTx(targetTags);
+            screen.addData("Tags", Double.isNaN(tagDegrees) ? "NOT SEEN" : String.format("seen, %.1f deg off", tagDegrees));
+        }
+        screen.addData("Turret", "power %.2f, guessed angle %.0f%s",
+                turret.getPower(), turret.getTurretAngle(), turret.isAtLimit() ? " AT LIMIT" : "");
     }
 
     @Override

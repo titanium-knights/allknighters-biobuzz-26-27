@@ -34,6 +34,16 @@ public class Intake {
         intakeToTurret.setPower(-power);
     }
 
+    /** Front intake only: 1 = in, -1 = out, 0 = stop. */
+    public void setFront(int direction) {
+        frontIntakeMotor.setPower(power * direction);
+    }
+
+    /** The servo between the front intake and the turret only: 1 = in, -1 = out, 0 = stop. */
+    public void setBack(int direction) {
+        backIntakeServo.setPower(power * direction);
+    }
+
     public void run() {
         frontIntakeMotor.setPower(power);
         backIntakeServo.setPower(power);
