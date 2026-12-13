@@ -4,12 +4,15 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.auton.BaseAuton;
+import org.firstinspires.ftc.teamcode.utilities.CONFIG;
 import org.firstinspires.ftc.teamcode.utilities.Flywheel;
 import org.firstinspires.ftc.teamcode.utilities.Intake;
 import org.firstinspires.ftc.teamcode.utilities.Limelight;
 import org.firstinspires.ftc.teamcode.utilities.OurColorSensor;
 import org.firstinspires.ftc.teamcode.utilities.ShootingLogic;
 import org.firstinspires.ftc.teamcode.utilities.SubsystemManager;
+import org.firstinspires.ftc.teamcode.utilities.Turret;
 
 //Wifi Password: FTCTitaniumA15887!
 
@@ -22,10 +25,13 @@ public class Teleop extends OpMode {
     private ShootingLogic shootingLogic;
     private Flywheel flywheel;
     private Limelight limelight;
+    private Turret turret;
+    private int[] targetTags; // the alliance's HIVE tags to aim at; starts as the last auton's alliance, null if none was run
     private boolean lastLeftBumper;
     private boolean lastRightBumper;
     private boolean lastFlapButton;
     private boolean pollenFlapSelected;
+    private static final double FULL_TURN_DEGREES = 90; // any angle past turn()'s deadband turns at full turret speed
 
 
     @Override
@@ -38,6 +44,25 @@ public class Teleop extends OpMode {
         shootingLogic = subsystemManager.shootingLogic;
         limelight = subsystemManager.limeLight;
         flywheel = shootingLogic.flywheel;
+        turret = new Turret(hardwareMap, CONFIG.POLLEN_FLYWHEEL, CONFIG.POLLEN_AIM_SERVO);
+        targetTags = BaseAuton.lastAllianceTags;
+    }
+
+    @Override
+    public void init_loop() {
+        pickAlliance();
+    }
+
+    /** Overrides the color from auton: X = blue, Y = red. Works during Init and while driving, and is remembered until the other is pressed. */
+    private void pickAlliance() {
+        if (gamepad1.x) {
+            targetTags = CONFIG.BLUE_TAG_GROUPS;
+        } else if (gamepad1.y) {
+            targetTags = CONFIG.RED_TAG_GROUPS;
+        }
+        // super: this class has its own telemetry field, which is never set
+        super.telemetry.addData("Turret aims at", targetTags == null ? "NOTHING: press X for blue, Y for red"
+                : targetTags == CONFIG.BLUE_TAG_GROUPS ? "BLUE" : "RED");
     }
 
     @Override
@@ -75,6 +100,19 @@ public class Teleop extends OpMode {
             flywheel.setShooterOn(false);
         }
 
+        // The turret always aims by itself, and stays still if it can't see the tags.
+        // dpad left/right turns it by hand, up to its maxAngle from where it was at Init (while A is held, the dpad drives).
+        pickAlliance();
+        if (!gamepad1.a && gamepad1.dpad_left) {
+            turret.turn(-FULL_TURN_DEGREES);
+        } else if (!gamepad1.a && gamepad1.dpad_right) {
+            turret.turn(FULL_TURN_DEGREES);
+        } else if (targetTags != null) {
+            turret.aim(limelight.getGroupTx(targetTags));
+        } else {
+            turret.turn(0); // stop
+        }
+
         // magazine servos and intake
 
         if (gamepad1.right_trigger > 0.5) {
@@ -107,6 +145,7 @@ public class Teleop extends OpMode {
             subsystemManager.drive.stop();
             subsystemManager.intake.stopIntake();
             flywheel.setShooterOn(false);
+            turret.stop();
         }
     }
 }

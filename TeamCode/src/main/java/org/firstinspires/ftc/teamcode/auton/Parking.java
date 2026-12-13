@@ -43,10 +43,12 @@ public class Parking {
     private final LinearOpMode opMode;
     private final Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
+    private final DriveLog log;
 
     public Parking(LinearOpMode opMode, Follower follower) {
         this.opMode = opMode;
         this.follower = follower;
+        this.log = new DriveLog(opMode.hardwareMap);
     }
 
     /** Drives to the alliance Loading Zone. Returns true if parked. */
@@ -75,6 +77,8 @@ public class Parking {
             arrived = driveRoute(label, target, headingDeg, route, start);
         } finally {
             follower.stop();
+            follower.drivetrain.stop(); // follower.stop() alone leaves the last motor powers on until the next update()
+            log.save();
         }
         report(label, target, -1, arrived ? "ARRIVED" : "STOPPED before reaching target");
         return arrived;
@@ -97,6 +101,7 @@ public class Parking {
             while (opMode.opModeIsActive() && follower.isBusy()) {
                 if (timer.seconds() > TIMEOUT_SECONDS) return false;
                 follower.update();
+                log.record(label, follower);
                 report(label, target, i + 1, "DRIVING (" + (i + 1) + "/" + route.length + ")");
             }
             if (!opMode.opModeIsActive()) return false;

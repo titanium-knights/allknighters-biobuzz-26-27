@@ -12,6 +12,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 public class Limelight {
     private static final double CAMERA_HEIGHT_INCHES = 1.894;
     private static final double CAMERA_PITCH_DEGREES = 30.0;
+    private static final long MAX_RESULT_AGE_MS = 250; // a disconnected Limelight keeps returning its last result
     private static final double turretx = -1; //placeholder
     private static final double turrety = -1; //placeholder
     public double horizontalDistance;
@@ -57,7 +58,39 @@ public class Limelight {
     }
 
     public boolean hasTarget() {
-        return result != null && result.isValid();
+        return result != null && result.isValid() && result.getStaleness() <= MAX_RESULT_AGE_MS;
+    }
+
+    /**
+     * Degrees to turn to face the middle of the biggest visible tag group (positive = to the right), or NaN if
+     * none of its tags are visible. Pass CONFIG.RED_TAG_GROUPS or CONFIG.BLUE_TAG_GROUPS.
+     * With only part of a group in view this is the middle of the visible tags, so it is a few degrees off.
+     */
+    public double getGroupTx(int[] groupFirstIds) {
+        if (!hasTarget()) {
+            return Double.NaN;
+        }
+
+        double bestTx = Double.NaN;
+        double bestArea = -1;
+        for (int firstId : groupFirstIds) {
+            double txSum = 0;
+            double area = 0;
+            int count = 0;
+            for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+                int id = tag.getFiducialId();
+                if (id >= firstId && id < firstId + CONFIG.TAGS_PER_GROUP) {
+                    txSum += tag.getTargetXDegrees();
+                    area += tag.getTargetArea();
+                    count++;
+                }
+            }
+            if (count > 0 && area > bestArea) {
+                bestTx = txSum / count;
+                bestArea = area;
+            }
+        }
+        return bestTx;
     }
 
     public double getLimeLightInfoSpecific(String whichData) {
