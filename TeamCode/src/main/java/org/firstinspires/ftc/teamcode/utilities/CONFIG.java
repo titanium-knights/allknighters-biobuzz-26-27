@@ -35,6 +35,7 @@ public class CONFIG {
 
     // First ID of each alliance's tag groups, from the SDK's BIOBUZZ tag library. A group is 4 tags in a row (30-33, 34-37, ...).
     public static final int TAGS_PER_GROUP = 4;
+    public static final double[] TAG_OFFSETS_INCHES = {-6.5, -2.75, 2.75, 6.5}; // each tag's distance from the middle of its group, in ID order
     public static final int[] RED_TAG_GROUPS = {30, 34};
     public static final int[] BLUE_TAG_GROUPS = {38, 42};
 }

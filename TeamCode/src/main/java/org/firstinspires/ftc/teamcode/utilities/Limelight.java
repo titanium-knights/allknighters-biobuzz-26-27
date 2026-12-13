@@ -9,6 +9,9 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Limelight {
     private static final double CAMERA_HEIGHT_INCHES = 1.894;
     private static final double CAMERA_PITCH_DEGREES = 30.0;
@@ -18,6 +21,7 @@ public class Limelight {
     public double horizontalDistance;
     private final Limelight3A limelight3A;
     private LLResult result;
+    private double degreesPerInch = 0; // how far apart tags look, from the last time two or more were visible
     private LLResultTypes.FiducialResult currentApriltag;
     private final Telemetry telemetry;
 
@@ -62,9 +66,9 @@ public class Limelight {
     }
 
     /**
-     * Degrees to turn to face the middle of the biggest visible tag group (positive = to the right), or NaN if
-     * none of its tags are visible. Pass CONFIG.RED_TAG_GROUPS or CONFIG.BLUE_TAG_GROUPS.
-     * With only part of a group in view this is the middle of the visible tags, so it is a few degrees off.
+     * Degrees from the crosshair to the middle of the biggest visible tag group, or NaN if none of its tags are
+     * visible. Pass CONFIG.RED_TAG_GROUPS or CONFIG.BLUE_TAG_GROUPS.
+     * Uses where each tag sits in the group, so the answer doesn't jump when some of the tags are out of view.
      */
     public double getGroupTx(int[] groupFirstIds) {
         if (!hasTarget()) {
@@ -74,23 +78,51 @@ public class Limelight {
         double bestTx = Double.NaN;
         double bestArea = -1;
         for (int firstId : groupFirstIds) {
-            double txSum = 0;
+            List<double[]> tags = new ArrayList<>(); // {inches from the middle of the group, tx}
             double area = 0;
-            int count = 0;
             for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
-                int id = tag.getFiducialId();
-                if (id >= firstId && id < firstId + CONFIG.TAGS_PER_GROUP) {
-                    txSum += tag.getTargetXDegrees();
+                int index = tag.getFiducialId() - firstId;
+                if (index >= 0 && index < CONFIG.TAGS_PER_GROUP) {
+                    tags.add(new double[] {CONFIG.TAG_OFFSETS_INCHES[index], tag.getTargetXDegrees()});
                     area += tag.getTargetArea();
-                    count++;
                 }
             }
-            if (count > 0 && area > bestArea) {
-                bestTx = txSum / count;
+            if (!tags.isEmpty() && area > bestArea) {
+                bestTx = middleTx(tags);
                 bestArea = area;
             }
         }
         return bestTx;
+    }
+
+    /** Fits a line through the tags' positions and reads it at the middle. One tag alone reuses the last line's slope. */
+    private double middleTx(List<double[]> tags) {
+        double meanOffset = 0;
+        double meanTx = 0;
+        for (double[] tag : tags) {
+            meanOffset += tag[0] / tags.size();
+            meanTx += tag[1] / tags.size();
+        }
+        if (tags.size() > 1) {
+            double top = 0;
+            double bottom = 0;
+            for (double[] tag : tags) {
+                top += (tag[0] - meanOffset) * (tag[1] - meanTx);
+                bottom += (tag[0] - meanOffset) * (tag[0] - meanOffset);
+            }
+            degreesPerInch = top / bottom;
+        }
+        return meanTx - degreesPerInch * meanOffset;
+    }
+
+    /** tx of one tag, or NaN if it isn't visible. */
+    public double getTagTx(int id) {
+        if (hasTarget()) {
+            for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+                if (tag.getFiducialId() == id) return tag.getTargetXDegrees();
+            }
+        }
+        return Double.NaN;
     }
 
     public double getLimeLightInfoSpecific(String whichData) {
