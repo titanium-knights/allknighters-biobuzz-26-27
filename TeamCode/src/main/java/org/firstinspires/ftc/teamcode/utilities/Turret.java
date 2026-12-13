@@ -17,9 +17,13 @@ public class Turret {
     private static final double turretTurnSpeed = 0.4; // if you change this, scale angleSpeed and SLOW_DOWN_DEGREES with it
     // Slows down near the target so it doesn't swing past it before the camera catches up. Tune on robot:
     // still wobbles = raise SLOW_DOWN_DEGREES; stops before reaching the target = raise MIN_TURN_SPEED.
-    private static final double SLOW_DOWN_DEGREES = 40;
-    private static final double MIN_TURN_SPEED = 0.06;
-    private static final double AIM_TOLERANCE_DEGREES = 2;
+    private static final double SLOW_DOWN_DEGREES = 30;
+    // Must really move the turret: the angle is guessed from time, so if it stalls the guess runs off to maxAngle.
+    private static final double MIN_TURN_SPEED = 0.13;
+    private static final double AIM_TOLERANCE_DEGREES = 3;
+    // Tags lost this far off center most likely left the side of the picture, so keep turning after them for a while.
+    private static final double LOST_AT_EDGE_DEGREES = 15;
+    private static final double CHASE_SECONDS = 1.5;
     private final DcMotor flywheel;
     private final CRServo aimServo;
     private double aimPos = CENTER_POS;
@@ -28,6 +32,8 @@ public class Turret {
     private double turretAngle = 0.0;
     private double lastPower = 0.0;
     private long lastTime = System.nanoTime();
+    private double lastSeenDegrees = 0.0;
+    private long lastSeenTime = 0;
 
 
     public Turret(HardwareMap hmap, String flywheelName, String aimServoName) {
@@ -61,12 +67,20 @@ public class Turret {
 
 
     /**
-     * Nudges the servo toward the target. tx is degrees from the Limelight; NaN (no target) is ignored.
+     * Nudges the servo toward the target. tx is degrees from the Limelight, NaN if there is no target.
      * Negated because tx goes up when the turret turns the same way as dpad right, checked on the robot 2026-12-12.
      * Check again if the camera's orientation setting or aimServo's direction changes.
      */
     public void aim(double tx) {
-        turn(-tx);
+        if (Double.isFinite(tx)) {
+            lastSeenDegrees = -tx;
+            lastSeenTime = System.nanoTime();
+            turn(-tx);
+            return;
+        }
+        boolean leftThePicture = Math.abs(lastSeenDegrees) > LOST_AT_EDGE_DEGREES
+                && (System.nanoTime() - lastSeenTime) / 1e9 < CHASE_SECONDS;
+        turn(leftThePicture ? lastSeenDegrees : 0);
     }
 
     /** Turns toward the sign of degrees (positive = dpad right) until maxAngle. Slows down near 0; stops within AIM_TOLERANCE_DEGREES of it, or if NaN. */
@@ -89,7 +103,21 @@ public class Turret {
         lastPower = power;
     }
 
+    /**
+     * Turns by hand at turretTurnSpeed: 1 = dpad right, -1 = dpad left, 0 = stop.
+     * Ignores maxAngle, because the angle is only a guess and could block the driver. The driver must watch the wires.
+     */
+    public void turnByHand(int direction) {
+        updateTurretAngle();
+        lastPower = direction * turretTurnSpeed;
+        aimServo.setPower(lastPower);
+    }
+
     public double getTurretAngle() { return turretAngle; }
+
+    public boolean isAtLimit() { return Math.abs(turretAngle) >= maxAngle; }
+
+    public double getPower() { return lastPower; }
 
     public void resetAngleAtCenter() {
         aimServo.setPower(0);
