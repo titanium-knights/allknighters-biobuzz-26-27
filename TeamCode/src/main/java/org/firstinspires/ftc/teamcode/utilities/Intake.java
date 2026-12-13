@@ -13,6 +13,7 @@ public class Intake {
     double power = -1.0; // full power, negative pulls balls in
     public Intake(HardwareMap hmap){
         frontIntakeMotor = hmap.get(DcMotor.class, "FrontIntakeMotor");
+        frontIntakeMotor.setDirection(DcMotor.Direction.REVERSE); // it pushed balls out when told to pull them in
         backIntakeServo = hmap.get(CRServo.class, "BackIntakeServo");
         intakeToTurret = hmap.get(CRServo.class, "TurretIntake");
     }
