@@ -61,7 +61,7 @@ public abstract class BaseAuton extends LinearOpMode {
         waitForStart();
 
         if (!setStartPose(follower, startPose)) {
-            telemetry.addLine("ODOMETRY ERROR: not driving. Check the Pinpoint cable and its port in the robot config.");
+            telemetry.addLine("ODOMETRY ERROR: not driving. Check the Pinpoint cable and the odometry pod cables, then restart the robot.");
             telemetry.update();
             while (opModeIsActive()) sleep(50); // keep the message on screen
             return;
