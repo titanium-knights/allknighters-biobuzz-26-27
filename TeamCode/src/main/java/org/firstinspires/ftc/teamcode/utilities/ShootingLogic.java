@@ -31,11 +31,13 @@ public class ShootingLogic {
         this.intake = intake;
     }
     public void shootIndividual(){
+        if (isShooting){return;}
         shotBallCount = 0;
         isShooting = true;
         typeIndividual = true;
     }
     public void shootThree(){
+        if (isShooting){return;}
         shotBallCount = 0;
         isShooting = true;
         typeIndividual = false;
